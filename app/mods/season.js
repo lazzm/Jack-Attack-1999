@@ -56,7 +56,7 @@ function view(k) {
     const ph = phase(k, e), s = S(k, e), g = s.treat.g;
     if (g && Date.now() - g.at > 240000) { s.treat.g = null; s.treat.trick++; s.treat.n++; ctx.markDirty(); }
     out[e.id] = { phase: ph, open: gate(k, e), obj: s.obj, paid: s.paid, steps: s.steps, carve: s.carve || null, bowl: s.bowl, tin: s.tin, porch: s.porch,
-      art: s.art || null, display: s.display || 'friday', treat: { n: s.treat.n, happy: s.treat.happy, trick: s.treat.trick, g: s.treat.g }, decor: s.decor };
+      art: s.art || null, display: s.display || 'friday', treat: { n: s.treat.n, happy: s.treat.happy, trick: s.treat.trick, g: s.treat.g }, decor: s.decor, advent: s.advent || null, wish: s.wish || null };
   }
   return { t: 'seMe', today: { mm: t.mm, dd: t.dd, hour: t.hour, owner: t.owner }, loop: loopOf(), ev: out };
 }
@@ -122,6 +122,19 @@ function step(ws, c, k, m) {
     if (o.id === 'bf-bucket' && !own(s.obj, 'bf-sparkler')) return fail('sparkler');
     if (o.id === 'bf-guy' && sid === 'face' && (!Array.isArray(m.x) || m.x.length < 12 || m.x.length > 160 || !m.x.every(p => Array.isArray(p) && p.length === 2 && p.every(n => Number.isFinite(n) && n >= 0 && n <= 1)))) return fail('drawing');
     if (o.id === 'bf-food' && sid === 'gloves' && (!has('bf-food', 'oven') || Date.now() - s.steps['bf-food'].oven < 6000)) return fail('oven');
+  }
+  // Christmas: the advent calendar and the list carry on after they have paid (a new door each day, a change of mind).
+  if (e.id === 'christmas99') {
+    const fail = why => ctx.send(ws, { t: 'seStep', e: e.id, o: o.id, s: sid, ok: false, why }), td = today(k);
+    if (o.id === 'xm-advent') {
+      if (!CAT.adventOk(m.x, td, !td.owner)) return fail('door');
+      if (!s.advent || typeof s.advent !== 'object') s.advent = {};
+      if (!own(s.advent, m.x)) { s.advent[m.x] = Date.now(); ctx.markDirty(); if (own(s.obj, o.id)) toAll(k, view(k)); }
+    }
+    if (o.id === 'xm-list') {
+      if (!e.gifts.some(g => g.id === m.x)) return fail('gift');
+      if (s.wish !== m.x) { s.wish = m.x; ctx.markDirty(); if (own(s.obj, o.id)) toAll(k, view(k)); }
+    }
   }
   if (own(s.obj, o.id)) return ctx.send(ws, { t: 'seStep', e: e.id, o: o.id, s: sid, ok: true, again: 1 });
   const got = s.steps[o.id] && typeof s.steps[o.id] === 'object' ? s.steps[o.id] : (s.steps[o.id] = {});

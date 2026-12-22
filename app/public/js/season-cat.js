@@ -76,6 +76,40 @@
         { id: 'bf-clean', text: 'Help Dad tidy the cold rocket sticks.', hint: 'Saturday morning: Dad has checked and damped everything. E carries the six cold sticks and wrappers to the garden bin. Leave the ash patch alone: Dad checks it again.', phases: ['tail'], hours: {tail:[0,12]}, reward: 5, gap: .6, steps: ['c1', 'c2', 'c3', 'c4', 'c5', 'c6'] },
       ],
     },
+    {
+      // The PC's Christmas season ends on Boxing Day (js/seasons.js); at home the tree stays up until the year turns over.
+      id: 'christmas99', web: 'xmas', name: 'Christmas', from: '12-01', to: '12-31', houseTo: '12-31', peak: '12-25',
+      phases: [{ id: 'lead', from: '12-01' }, { id: 'eve', from: '12-24' }, { id: 'day', from: '12-25' }, { id: 'tail', from: '12-26' }],
+      needs: { chapter: 2 }, decor: 'christmas', pack: 'js/season-christmas.js',
+      jump: [
+        { id: 'lead', label: 'Putting the tree up (Sat 4 Dec, 16:00)', date: '12-04', hour: 16 },
+        { id: 'eve', label: 'Christmas Eve (Fri 24 Dec, 18:00)', date: '12-24', hour: 18 },
+        { id: 'day', label: 'Christmas morning (Sat 25 Dec, 8:00)', date: '12-25', hour: 8 },
+        { id: 'tail', label: 'Boxing Day (Sun 26 Dec, 11:00)', date: '12-26', hour: 11 },
+      ],
+      objectives: [
+        { id: 'xm-tree', text: 'Decorate the Christmas tree.', hint: "The box from the loft is by the tree in the lounge. E picks up the lights, tinsel, baubles, candy canes and star; E on the tree hangs them.",
+          phases: ['lead', 'eve'], reward: 20, gap: .5, steps: ['lights', 'tinsel', 'red', 'gold', 'candy', 'star'] },
+        { id: 'xm-stockings', text: 'Hang up the stockings.', hint: "Yours and {sister}'s are in the decorations box. E hangs each one on its hook under the mantelpiece.",
+          phases: ['lead', 'eve'], reward: 10, gap: .5, steps: ['mine', 'sister'] },
+        { id: 'xm-advent', text: "Open today's door on the advent calendar.", hint: 'It is on the kitchen wall, by the calendar. F opens a door. There is a new one every day until Christmas Eve.',
+          phases: ['lead', 'eve'], reward: 5, steps: ['open'] },
+        { id: 'xm-list', text: 'Finish your list for Father Christmas.', hint: 'It is pinned up by the advent calendar in the kitchen. F moves the tick to the thing you want most. You can change your mind until Christmas morning.',
+          phases: ['lead', 'eve'], reward: 5, steps: ['wish'] },
+        { id: 'xm-plate', text: 'Leave a snack out for Father Christmas.', hint: 'The mince pie, the milk and a carrot for the reindeer are on a tray on the kitchen table. E carries each one to the little stool by the fireplace.',
+          phases: ['eve'], reward: 10, gap: .5, steps: ['pie', 'milk', 'carrot'] },
+        { id: 'xm-presents', text: 'Open your presents!', hint: 'Under the tree in the lounge, and your stocking on the mantelpiece. F opens each one.',
+          phases: ['day', 'tail'], reward: 20, gap: .5, steps: ['p1', 'p2', 'p3', 'stocking'] },
+        { id: 'xm-crackers', text: 'Pull the crackers at Christmas dinner.', hint: 'The kitchen table is laid. F pulls a cracker: a bang, a paper hat and a terrible joke.',
+          phases: ['day'], reward: 10, gap: .5, steps: ['c1', 'c2', 'c3', 'c4'] },
+        { id: 'xm-tidy', text: 'Bin the wrapping paper.', hint: 'There are five screwed-up balls of it on the lounge floor. E picks each one up; put them in the kitchen bin.',
+          phases: ['tail'], reward: 5, gap: .5, steps: ['w1', 'w2', 'w3', 'w4', 'w5'] },
+      ],
+      gifts: [ // what you can wish for (made-up 1999 toys): the ticked one is the big present under the tree
+        { id: 'dog', name: 'A robot dog' }, { id: 'board', name: 'A skateboard' }, { id: 'guitar', name: 'An electric guitar' },
+        { id: 'scope', name: 'A telescope' }, { id: 'car', name: 'A radio-controlled car' },
+      ],
+    },
   ];
   const byId = Object.fromEntries(EVENTS.map(e => [e.id, e]));
   for (const e of EVENTS) { e.objById = Object.fromEntries(e.objectives.map(o => [o.id, o])); e.sweetById = Object.fromEntries((e.sweets || []).map(s => [s.id, s])); }
@@ -97,6 +131,9 @@
     return null;
   }
 
+  // The advent calendar: doors 1 to 24, never a day that hasn't come yet (slack: a day's grace for time zones).
+  function adventOk(door, t, slack) { return Number.isInteger(door) && door >= 1 && door <= 24 && t.mm === 12 && door <= t.dd + (slack ? 1 : 0); }
+
   // ---- daylight. Day of year -> solar declination and equation of time (a classic approximation, a few minutes out).
   function bst(mm, dd) { const n = mm * 100 + dd; return n >= 328 && n < 1031; } // 1999: clocks forward 28 Mar, back 31 Oct
   function sun(mm, dd) {
@@ -108,7 +145,7 @@
     return { rise: noon - w, set: noon + w, bst: bst(mm, dd) };
   }
 
-  const cat = { EVENTS, byId, md, DOW, phaseOf, active, near, sun, bst, version: 1 };
+  const cat = { EVENTS, byId, md, DOW, phaseOf, active, near, adventOk, sun, bst, version: 1 };
   if (typeof module !== 'undefined' && module.exports) module.exports = cat;
   else root.SeasonCat = cat;
 })(typeof window !== 'undefined' ? window : globalThis);

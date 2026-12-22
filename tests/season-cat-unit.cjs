@@ -8,7 +8,7 @@ const SEASONS = [...block.matchAll(/\['(\w+)', (\d+), (\d+), (\d+), (\d+)\]/g)].
 const mmdd = n => String(Math.floor(n / 100)).padStart(2, '0') + '-' + String(n % 100).padStart(2, '0');
 for (const e of C.EVENTS) {
   const w = SEASONS.find(s => s[0] === e.web); assert(w, e.id + ' has a PC season');
-  assert.equal(e.from, mmdd(w[1]), e.id + ' from'); assert.equal(e.to, mmdd(w[2]), e.id + ' to'); assert.equal(e.peak, mmdd(w[3]), e.id + ' peak');
+  assert.equal(e.from, mmdd(w[1]), e.id + ' from'); assert.equal(e.to, e.houseTo || mmdd(w[2]), e.id + ' to'); assert.equal(e.peak, mmdd(w[3]), e.id + ' peak');
   assert.equal(e.phases[0].from, e.from, e.id + ' first phase');
 }
 const on = (mm, dd, hour) => C.active({ mm, dd, hour }).map(x => x.e.id + ':' + x.phase).join(',');
@@ -46,3 +46,10 @@ browser.OwnerTools.clock.hour=19;assert(visible().includes('bf-light'));assert(!
 browser.OwnerTools.clock.hour=22;assert(!visible().includes('bf-light'));
 eventState.display='leftovers';eventState.steps['bf-light']={start:1};assert(visible().includes('bf-light'),'Started leftovers can finish after ten');
 browser.OwnerTools.clock.hour=23;assert.equal(visible().length,0);console.log('season objective hours: PASS');
+
+// Christmas: the tree goes up on the 1st and stays until the year turns over; the advent calendar never opens early.
+const X=C.byId.christmas99;for(const [d,want]of [[1,'lead'],[23,'lead'],[24,'eve'],[25,'day'],[26,'tail'],[31,'tail']])assert.equal(on(12,d,12),'christmas99:'+want);
+assert.equal(on(11,30,12),'');assert.equal(on(1,1,12),'');
+assert.equal(X.objectives.reduce((a,o)=>a+o.reward,0),85);assert.deepEqual(X.phases.map(p=>p.id),['lead','eve','day','tail']);
+const dec=dd=>({mm:12,dd});assert(C.adventOk(5,dec(5)));assert(!C.adventOk(6,dec(5)));assert(C.adventOk(6,dec(5),true));assert(!C.adventOk(7,dec(5),true));assert(!C.adventOk(25,dec(31),true));assert(!C.adventOk(0,dec(5)));assert(!C.adventOk('5',dec(5)));assert(!C.adventOk(3,{mm:11,dd:30},true));
+assert.equal(new Set(X.gifts.map(g=>g.id)).size,5);console.log('christmas catalogue: PASS');

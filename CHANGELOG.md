@@ -1,5 +1,12 @@
 # Jack's Home Page - changelog
 
+## 2.94.0 - 2026-12-22
+- It's Christmas in the house. The tree goes up in the lounge from 1 December: hang the lights, tinsel, baubles, candy canes and star from the box from the loft, and put the stockings up on the mantelpiece.
+- An advent calendar in the kitchen with a new door every day, and a list for Father Christmas. What you tick is what you get.
+- Christmas Eve: leave out a mince pie, milk and a carrot. Christmas morning: presents, a full stocking, then crackers with terrible jokes at Christmas dinner. Boxing Day: bin the wrapping paper.
+- Garlands, cards, paper chains, a wreath, lights along the front of the house, a light-up snowman, fairy lights in your room, and a flurry of snow on Christmas Eve and Christmas Day. It all comes down when the year turns over.
+- Family Christmas lines that were recorded but never heard are now in the game.
+
 ## 2.93.0 - 2026-11-12
 - Six more family lines are recorded: Mom's list and her quiet sit in the lounge, and what Mom, Dad and your sister think of the Segue and PlaySpace.
 - The street trees' leaves are softer and less blocky up close.

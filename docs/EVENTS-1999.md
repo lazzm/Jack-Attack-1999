@@ -467,6 +467,10 @@ cold.
   the school bag.
 
 ### 4.13 Christmas build-up (window 28 Nov, Advent Sunday, to 26 Dec)
+
+**Built (2.94.0, `js/season-christmas.js`):** 1 to 31 December (the PC's season still ends on the 26th: `houseTo`). Phases
+lead / eve / day / tail; eight objectives, 85 Rupees; the advent doors and the wish are saved on the server and never pay twice.
+Test: `tests/events-christmas.mjs`; pictures: `tests/xmas-art.mjs`. Not built: the carol singers, Gran's visit, Christmas telly.
 - Advent: Mom's **advent calendar** (a 3D cardboard card with doors 1 to 24; each day a tiny chocolate, which is both
   a keepsake and a collectible; the correct door per date follows `Season.today()` and the owner's clock).
 - 28 Nov to 24 Dec: Christmas list (STORY.md: Ch5, the Christmas list in December), putting up the tree (the tree comes from

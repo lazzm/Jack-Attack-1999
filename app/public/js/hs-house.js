@@ -993,7 +993,8 @@
     [[-25,'#f4f0f8'],[0,'#d8b880'],[24,'#a8d8c8']].forEach(([x,c])=>{dc.lathe(x,-93,8,[[0,-11],[2,-11],[3,-10],[5,-4],[2.5,0],[0,0]],24,M({c,sh:65,sp:'#777'}));dc.cyl(x,-104.5,8,2,2,1,16,mBrass)});
     for(const [x,c]of [[-24,'#d8c6b0'],[0,'#c3d1c5'],[24,'#bdc8d9']]){dc.cyl(x,-65,6,6,6,0.7,32,M({c,sh:45}),{rx:90});dc.cyl(x,-65,6.5,4.6,4.6,0.15,32,M('#e9e2cf'),{rx:90})}
     dc.shadow(0,0,6,96,36,0.6,{sq:true});
-    const pl=B.at(-250,GY-.8,660),clay=M({c:'#b8582a',sh:4,sp:'#0b0805',side:2}),stem=M('#4a3a1a');
+    const plant=new T.Group(),plantBatch=K.batch();plant.name='lounge-rubber-plant';plant.position.set(-250,0,660);r.group.add(plant);r.plant=plant; // (a group of its own: it moves along for the Christmas tree)
+    const pl=K.into(plantBatch).at(0,GY-.8,0),clay=M({c:'#b8582a',sh:4,sp:'#0b0805',side:2}),stem=M('#4a3a1a');
     pl.lathe(0,0,0,[[0,0],[9.5,0],[12,-25],[12,-26],[10.8,-26],[10.5,-24],[8.6,-2],[0,-2]],24,clay);
     pl.geo(new T.TorusGeometry(11.4,.7,6,24),0,-25.7,0,clay,{rx:90});pl.cyl(0,.4,0,13.5,13.5,.8,24,clay);
     pl.cyl(0,-23.6,0,10.5,10.5,.8,24,M({c:'#382c20',sh:2,sp:'#000000'}));pl.cyl(0,-62.5,0,.45,.9,77,8,stem);
@@ -1003,6 +1004,7 @@
       pl.ball(x,y,z,9,2,5,M({c:i%3?'#2a5a2a':'#335f2d',sh:12,sp:'#182d18'}),10,{ry:i*40,rz:20});
     }
     pl.shadow(0,.8,0,31,31,.4);
+    plantBatch.build(plant);
     // the ceiling light: a three-arm brass thing Mom loves
     const cl = B.at(-60, GC, 500); cl.cyl(0, 2, 0, 7, 7, 4, 16, mBrass); cl.cyl(0, 16, 0, 0.6, 0.6, 26, 6, mBrass);
     const ceilingShade=ceilingGlow(r,'#f8f0e0','#51412b'),ceilingBulb=ceilingGlow(r,'#eee6ce','#ffcf91');
@@ -1024,7 +1026,7 @@
     H.walkRect('G', -278, 307, 193, 698, { room: 'lounge' });
     H.block('G', LT.x - 48, 305, LT.x + 48, 352); // the telly
     H.block('G',SOFA.x-SOFA.w/2-2,SOFA.z-44,SOFA.x+SOFA.w/2+2,SOFA.z+43);H.block('G',79,343,192,457,{solid:false});H.block('G',COFFEE.x-47,COFFEE.z-24,COFFEE.x+47,COFFEE.z+24); // full sofa/chair footprints, not just their seat centres
-    H.block('G', 146, 588, 194, 634); H.block('G', -230, 305, -130, 342); H.block('G', -280, 420, -230, 580); H.block('G', LAMPST.x - 16, LAMPST.z - 16, LAMPST.x + 16, LAMPST.z + 16); H.block('G', -268, 646, -232, 676);
+    H.block('G', 146, 588, 194, 634); H.block('G', -230, 305, -130, 342); H.block('G', -280, 420, -230, 580); H.block('G', LAMPST.x - 16, LAMPST.z - 16, LAMPST.x + 16, LAMPST.z + 16); r.plantBlock = H.block('G', -268, 646, -232, 676);
     H.support('lounge', COFFEE.x-45, COFFEE.z-22, COFFEE.x+45, COFFEE.z+22, GY - 43.5); H.support('lounge', 150, 592, 190, 628, GY - 65.5); H.support('lounge', -280, 430, -230, 570, GY - 114);
     H.support('lounge',152,594,188,626,GY-21); // the phone book's lower shelf
   }

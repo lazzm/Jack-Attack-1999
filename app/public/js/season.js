@@ -15,7 +15,7 @@
   // peak in the browser; the server's copy in season-cat.js is kept identical by tests/season-cat-unit.cjs.
   try {
     const mmdd = n => String(Math.floor(n / 100)).padStart(2, '0') + '-' + String(n % 100).padStart(2, '0');
-    for (const e of C.EVENTS) { const w = window.Seasons?.SEASONS?.find(s => s[0] === e.web); if (w) { e.from = mmdd(w[1]); e.to = mmdd(w[2]); if (w[3]) e.peak = mmdd(w[3]); e.phases[0].from = e.from; } }
+    for (const e of C.EVENTS) { const w = window.Seasons?.SEASONS?.find(s => s[0] === e.web); if (w) { e.from = mmdd(w[1]); e.to = e.houseTo || mmdd(w[2]); if (w[3]) e.peak = mmdd(w[3]); e.phases[0].from = e.from; } }
   } catch (e) {}
   const emit = (ev, ...a) => (EVS[ev] || []).slice().forEach(fn => { try { fn(...a); } catch (e) { console.error(e); } });
   const cast = s => { try { return window.Cast ? Cast.t(s) : s; } catch (e) { return s; } };
@@ -53,7 +53,7 @@
   // the diary's "This week" page: what's on, what's done, and what's coming up next
   function week() {
     const t = today(), rows = [], list = objectives();
-    for (const { e, phase } of active()) rows.push({ head: e.name + ({ lead: ': getting ready', day: ' today!', tail: ': the morning after' }[phase] || '') });
+    for (const { e, phase } of active()) rows.push({ head: e.name + ((e.id === 'christmas99' ? { lead: ' is coming', eve: ' Eve!', day: ' Day!', tail: ': the lazy bit' } : { lead: ': getting ready', day: ' today!', tail: ': the morning after' })[phase] || '') });
     for (const x of list) rows.push({ text: x.text + (x.of > 1 && !x.done ? ' (' + x.n + '/' + x.of + ')' : ''), done: x.done, by: x.by });
     const soon = C.EVENTS.filter(e => { const a = C.md(e.from), d = t.md; return a > d && a - d <= 14 || e.soon && C.md(e.peak) >= d && C.md(e.peak) - d <= 7; });
     for (const e of soon) if (!active().some(x => x.e === e)) { const [m, d] = e.peak.split('-').map(Number); rows.push({ note: 'Coming up: ' + e.name + ', ' + ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][C.DOW(m, d)] + ' ' + d + ' ' + ['Jan', 'Feb', 'March', 'April', 'May', 'June', 'July', 'Aug', 'Sept', 'Oct', 'Nov', 'Dec'][m - 1] + '.' }); }
