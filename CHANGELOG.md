@@ -6,6 +6,7 @@
 - Christmas Eve: leave out a mince pie, milk and a carrot. Christmas morning: presents, a full stocking, then crackers with terrible jokes at Christmas dinner. Boxing Day: bin the wrapping paper.
 - Garlands, cards, paper chains, a wreath, lights along the front of the house, a light-up snowman, fairy lights in your room, and a flurry of snow on Christmas Eve and Christmas Day. It all comes down when the year turns over.
 - Family Christmas lines that were recorded but never heard are now in the game.
+- Verified: every unit check, Chapter 1, owner tools, Halloween, door walking, Zeldo, Bonfire, phones (same walking speed as 2.93.0), voices, voice recordings, characters, cupboard, identity, seasons, performance, physics and smoke. The full check found the decorations box could not be reached (an unseen press area over it); after the fix all of Christmas was played through again twice. Out the front, the slowest phones are about 6% slower with the lights up.
 
 ## 2.93.0 - 2026-11-12
 - Six more family lines are recorded: Mom's list and her quiet sit in the lounge, and what Mom, Dad and your sister think of the Segue and PlaySpace.

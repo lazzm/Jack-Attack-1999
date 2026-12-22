@@ -63,13 +63,13 @@
   function along(pts, t) { const f = Math.min(pts.length - 1.0001, Math.max(0, t * (pts.length - 1))), i = Math.floor(f); return { p: lerp3(pts[i], pts[i + 1], f - i), d: V(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1], pts[i + 1][2] - pts[i][2]).normalize() }; }
   // Needles or tinsel strands: real little blades standing out all round a run of points (one triangle each).
   function blades(list, seed) { // list: [{ pts, n, len, w, lean, tip }]
-    const r = rnd(seed), P = [], N = [], U = [], a = V(0, 0, 0), b = V(0, 0, 0), dir = V(0, 0, 0), side = V(0, 0, 0);
-    for (const L of list) for (let i = 0; i < L.n; i++) {
-      const t = (i + r() * .9) / L.n, q = along(L.pts, t), an = r() * Math.PI * 2;
+    const lite = slow() ? .4 : 1, r = rnd(seed), P = [], N = [], U = [], a = V(0, 0, 0), b = V(0, 0, 0), dir = V(0, 0, 0), side = V(0, 0, 0);
+    for (const L of list) for (let i = 0, n = Math.ceil(L.n * lite); i < n; i++) { // (a slow device gets fewer, wider blades: the same shape for less than half the work)
+      const t = (i + r() * .9) / n, q = along(L.pts, t), an = r() * Math.PI * 2;
       a.set(Math.abs(q.d.y) > .9 ? 1 : 0, Math.abs(q.d.y) > .9 ? 0 : 1, 0).cross(q.d).normalize(); b.copy(q.d).cross(a);
       dir.copy(a).multiplyScalar(Math.cos(an)).addScaledVector(b, Math.sin(an));
       const nx = dir.x, ny = dir.y, nz = dir.z; dir.addScaledVector(q.d, L.lean || 0).normalize(); side.copy(dir).cross(q.d).normalize();
-      const len = L.len * (.7 + r() * .5) * (1 - (L.tip || 0) * t), w = L.w / 2;
+      const len = L.len * (.7 + r() * .5) * (1 - (L.tip || 0) * t), w = L.w / 2 * (lite < 1 ? 1.9 : 1);
       P.push(q.p[0] - side.x * w, q.p[1] - side.y * w, q.p[2] - side.z * w, q.p[0] + side.x * w, q.p[1] + side.y * w, q.p[2] + side.z * w, q.p[0] + dir.x * len, q.p[1] + dir.y * len, q.p[2] + dir.z * len);
       for (let k = 0; k < 3; k++) { N.push(nx, ny - .35, nz); U.push(0, 0); }
     }
@@ -140,7 +140,7 @@
   const helix = (turns, h0, h1, k, off, n) => { const p = []; for (let i = 0; i <= n; i++) { const t = i / n, h = h0 + (h1 - h0) * t, a = off + t * turns * Math.PI * 2, r = radiusAt(h) * k; p.push([Math.cos(a) * r, -h + Math.sin(t * turns * 19) * .8, Math.sin(a) * r]); } return p; };
   const usedTips = new Set();
   function hang(n, seed, fn) { const r = rnd(seed), free = tips.filter(t => !usedTips.has(t) && t.L > 7 && t.h > 38), list = []; let guard = 0; while (list.length < n && guard++ < 900 && free.length) { const t = free[(r() * free.length) | 0]; if (usedTips.has(t) || [...usedTips].some(o => Math.hypot(o.p[0] - t.p[0], o.p[1] - t.p[1], o.p[2] - t.p[2]) < 8)) continue; usedTips.add(t); list.push(t); fn(t, list.length); } }
-  const bauble = (B, x, y, z, s, m) => { B.ball(x, y, z, s, s, s, m, 14); B.cyl(x, y - s - .3, z, .7, .7, 1, 7, mm().cap); B.cyl(x, y - s - 1.8, z, .08, .08, 2.4, 3, mm().cap); };
+  const bauble = (B, x, y, z, s, m) => { B.ball(x, y, z, s, s, s, m, slow() ? 9 : 14); B.cyl(x, y - s - .3, z, .7, .7, 1, 7, mm().cap); B.cyl(x, y - s - 1.8, z, .08, .08, 2.4, 3, mm().cap); };
   function candyCane(B, x, y, z, ry, s) { const g = B.at(x, y, z, ry, { sx: s, sy: s, sz: s }), m = mm(), pts = []; for (let i = 0; i <= 14; i++) { const t = i / 14; if (t < .6) pts.push([0, 5 - t / .6 * 9, 0]); else { const a = (t - .6) / .4 * Math.PI; pts.push([1.9 - Math.cos(a) * 1.9, -4 - Math.sin(a) * 1.9, 0]); } } for (let i = 0; i < 14; i++) { const a = V(...pts[i]), b = V(...pts[i + 1]); g.geo(new T.TubeGeometry(new T.LineCurve3(a, b), 1, .62, 7, false), 0, 0, 0, i % 2 ? m.white : m.red); } }
   const DRESS = {
     lights(B) { lights(B, helix(6.5, 34, 158, .97, .4, 110), 84, .95); },
